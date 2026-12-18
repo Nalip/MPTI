@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaundryTrack - Sistem Pelacakan & Manajemen Antrean Laundry</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.45); }
+            70% { box-shadow: 0 0 0 10px rgba(14, 165, 233, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+        }
+        .pulse-active-step {
+            animation: pulseRing 2s infinite;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 font-sans min-h-screen flex flex-col selection:bg-brand-200 selection:text-brand-900">
+
+    <!-- ==================== HEADER & NAVIGASI TAB ==================== -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-brand-100 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between py-3 sm:h-16 gap-3">
+                <!-- Logo Brand -->
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white shadow-md shadow-brand-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-extrabold tracking-tight text-slate-900 leading-none">
+                            Laundry<span class="text-brand-500">Track</span>
+                        </h1>
+                        <p class="text-[11px] font-medium text-slate-500 mt-0.5">Pelacakan & Manajemen Antrean</p>
+                    </div>
+                </div>
+
+                <!-- Tab Switcher -->
+                <nav class="flex bg-brand-50 p-1 rounded-xl border border-brand-100 w-full sm:w-auto" role="tablist">
+                    <button id="tab-btn-customer" onclick="switchTab('customer')" role="tab" aria-selected="true"
+                        class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-white text-brand-600 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        Cek Status Cucian
+                    </button>
+                    <button id="tab-btn-admin" onclick="switchTab('admin')" role="tab" aria-selected="false"
+                        class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-brand-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                        </svg>
+                        Halaman Admin
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
+
+        <!-- ======================================================= -->
+        <!-- 1. TAB HALAMAN PELANGGAN (CEK STATUS CUCIAN)            -->
+        <!-- ======================================================= -->
+        <section id="view-customer" class="animate-fade-in">
+            <div class="max-w-2xl mx-auto text-center mb-8">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-100 text-brand-700 mb-3">
+                    <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+                    Pelacakan Status Real-Time
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+                    Cek Status Cucian Anda
+                </h2>
+                <p class="text-slate-500 text-sm sm:text-base mb-6">
+                    Masukkan <strong>Nomor Resi</strong> (LND-001 s.d. LND-052) atau <strong>Nomor WhatsApp</strong> untuk melihat progres cucian Anda.
+                </p>
+
+                <!-- Search Form -->
+                <form id="customer-search-form" onsubmit="handleCustomerSearch(event)" class="relative flex flex-col sm:flex-row gap-2.5 bg-white p-2 rounded-2xl shadow-lg shadow-brand-100/70 border border-brand-100">
+                    <div class="relative flex-1">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                        <input type="text" id="customer-search-input" required
+                            placeholder="Contoh: LND-001 atau 081234567890"
+                            class="w-full pl-11 pr-4 py-3.5 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-400 bg-slate-50/60 text-base font-medium transition">
+                    </div>
+                    <button type="submit"
+                        class="px-7 py-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 active:scale-[0.98] text-white font-semibold text-base shadow-md shadow-brand-200 transition flex items-center justify-center gap-2">
+                        Cek Status
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </button>
+                </form>
+
+                <!-- Chip Contoh Cepat -->
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
+                    <span class="text-slate-400 font-medium">Coba cepat:</span>
+                    <button type="button" onclick="quickSearch('LND-001')" class="px-3 py-1.5 rounded-full bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 font-semibold transition shadow-xs">
+                        ⚡ LND-001 (Express)
+                    </button>
+                    <button type="button" onclick="quickSearch('LND-011')" class="px-3 py-1.5 rounded-full bg-white border border-brand-200 text-brand-700 hover:bg-brand-50 font-semibold transition shadow-xs">
+                        🫧 LND-011 (Reguler Dicuci)
+                    </button>
+                    <button type="button" onclick="quickSearch('LND-035')" class="px-3 py-1.5 rounded-full bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50 font-semibold transition shadow-xs">
+                        ✅ LND-035 (Siap Diambil)
+                    </button>
+                    <button type="button" onclick="quickSearch('LND-004')" class="px-3 py-1.5 rounded-full bg-white border border-amber-200 text-amber-800 hover:bg-amber-50 font-semibold transition shadow-xs">
+                        ⚠️ LND-004 (Terlambat)
+                    </button>
+                    <button type="button" onclick="quickSearch('081234567890')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold transition shadow-xs">
+                        📱 Multi-Pesanan WA
+                    </button>
+                </div>
+            </div>
+
+            <!-- Area Hasil Pencarian Pelanggan -->
+            <div id="customer-result-container" class="max-w-3xl mx-auto space-y-5">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 2. TAB HALAMAN ADMIN (KELOLA ANTREAN & UPDATE STATUS)   -->
+        <!-- ======================================================= -->
+        <section id="view-admin" class="hidden animate-fade-in space-y-6">
+            
+            <!-- Ringkasan Statistik (4 Kartu KPI) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- KPI 1: Cucian Aktif -->
+                <div class="bg-white rounded-2xl p-5 border border-brand-100 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Cucian Aktif</p>
+                        <p id="stat-active" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+                        <p id="stat-urgent-sub" class="text-xs text-rose-600 font-medium mt-1">0 terlambat / jatuh tempo</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- KPI 2: Antrean Express Aktif -->
+                <div class="bg-white rounded-2xl p-5 border border-rose-100 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-rose-500">Express Aktif</p>
+                        <p id="stat-express" class="text-3xl font-extrabold text-rose-600 mt-1">0</p>
+                        <p class="text-xs text-slate-500 mt-1">Prioritas utama (1 Hari)</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Siap Diambil -->
+                <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Siap Diambil</p>
+                        <p id="stat-ready" class="text-3xl font-extrabold text-emerald-600 mt-1">0</p>
+                        <p class="text-xs text-slate-500 mt-1">Menunggu pelanggan</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- KPI 4: Total Selesai / Diambil -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Selesai / Diambil</p>
+                        <p id="stat-done" class="text-3xl font-extrabold text-slate-700 mt-1">0</p>
+                        <p id="stat-total-sub" class="text-xs text-slate-400 mt-1">Dari 52 total pesanan</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Input Pesanan Baru (Collapsible) -->
+            <div class="bg-white rounded-2xl border border-brand-100 shadow-sm overflow-hidden">
+                <button type="button" onclick="toggleOrderForm()" class="w-full px-6 py-4 flex items-center justify-between bg-brand-50/50 hover:bg-brand-50 transition">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center shadow-xs">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                        </div>
+                        <div class="text-left">
+                            <h3 class="text-base font-bold text-slate-900">Input Pesanan Baru</h3>
+                            <p class="text-xs text-slate-500">Tambah cucian masuk dengan nomor resi & estimasi otomatis</p>
+                        </div>
+                    </div>
+                    <svg id="form-chevron" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-500 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+
+                <div id="order-form-panel" class="hidden border-t border-brand-100 p-6">
+                    <form id="admin-order-form" onsubmit="handleAddOrder(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+                        <div class="lg:col-span-2">
+                            <label for="input-resi" class="block text-xs font-semibold text-slate-600 mb-1">Nomor Resi</label>
+                            <input type="text" id="input-resi" required
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-400 text-sm font-bold text-slate-800 uppercase transition">
+                        </div>
+                        <div class="lg:col-span-3">
+                            <label for="input-name" class="block text-xs font-semibold text-slate-600 mb-1">Nama Pelanggan</label>
+                            <input type="text" id="input-name" required placeholder="Contoh: Rina Marlina"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-400 text-sm transition">
+                        </div>
+                        <div class="lg:col-span-2">
+                            <label for="input-wa" class="block text-xs font-semibold text-slate-600 mb-1">Nomor WhatsApp</label>
+                            <input type="tel" id="input-wa" required placeholder="081234567890"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-400 text-sm transition">
+                        </div>
+                        <div class="lg:col-span-3">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Pilihan Paket & Estimasi</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="package" value="Reguler" checked onchange="updateEstimatedDateDisplay()" class="peer sr-only">
+                                    <div class="py-2 px-2.5 rounded-xl border border-slate-200 peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-checked:ring-1 peer-checked:ring-brand-500 transition text-center">
+                                        <span class="block text-xs font-bold text-brand-700">Reguler (3 Hari)</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="package" value="Express" onchange="updateEstimatedDateDisplay()" class="peer sr-only">
+                                    <div class="py-2 px-2.5 rounded-xl border border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50 peer-checked:ring-1 peer-checked:ring-rose-500 transition text-center">
+                                        <span class="block text-xs font-bold text-rose-600">⚡ Express (1 Hari)</span>
+                                    </div>
